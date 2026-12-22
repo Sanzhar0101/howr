@@ -1,7 +1,8 @@
+import { t, lang } from './i18n.js?v=4';
 // Дела дня и сосуды: только расчёты. День: 24 часа, каждое дело забирает из него свои.
 export const DAY_HOURS = 24;
 export const STEP = 0.5;
-export const TASK_KINDS = { goal: 'Цель', study: 'Учёба', work: 'Работа', sleep: 'Сон', gym: 'Зал', food: 'Питание', rest: 'Отдых', other: 'Другое' };
+export const TASK_KINDS = Object.fromEntries(['goal', 'study', 'work', 'sleep', 'gym', 'food', 'rest', 'other'].map((k) => [k, t(`kind_${k}`)]));
 
 const VERSION = 1;
 const isStep = (n) => Number.isFinite(n) && Number.isInteger(n / STEP);
@@ -15,18 +16,18 @@ export const isFull = (t) => t.done >= t.hours;
 
 // Вернёт текст ошибки или null. При правке дело не спорит само с собой.
 export function checkTask(s, day, task) {
-  if (!task.name?.trim()) return 'Напиши, что будешь делать.';
-  if (!Object.hasOwn(TASK_KINDS, task.kind)) return 'Выбери вид дела.';
-  if (!isStep(task.hours) || task.hours < STEP) return 'Нужно хотя бы полчаса.';
+  if (!task.name?.trim()) return t('e_name');
+  if (!Object.hasOwn(TASK_KINDS, task.kind)) return t('e_kind');
+  if (!isStep(task.hours) || task.hours < STEP) return t('e_half');
   const others = listTasks(s, day).filter((t) => t.id !== task.id);
   const free = DAY_HOURS - others.reduce((n, t) => n + t.hours, 0);
-  if (task.hours > free) return free ? `В сутках осталось только ${String(free).replace('.', ',')} ч.` : 'Все 24 часа уже заняты.';
+  if (task.hours > free) return free ? t('e_free', { n: String(free).replace('.', lang === 'en' ? '.' : ',') }) : t('all_busy');
   if (task.from !== null) {
-    if (!isStep(task.from) || task.from < 0 || task.from >= DAY_HOURS) return 'Проверь время начала.';
+    if (!isStep(task.from) || task.from < 0 || task.from >= DAY_HOURS) return t('e_start');
     const to = task.from + task.hours;
-    if (to > DAY_HOURS) return 'Дело не помещается до полуночи.';
+    if (to > DAY_HOURS) return t('e_midnight');
     const busy = others.find((t) => t.from !== null && task.from < t.from + t.hours && t.from < to);
-    if (busy) return `В это время уже стоит «${busy.name}».`;
+    if (busy) return t('e_busy', { name: busy.name });
   }
   return null;
 }

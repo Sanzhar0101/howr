@@ -1,15 +1,16 @@
+import { t, hoursWord as word } from './i18n.js?v=4';
 // «Мозги» Howr: только расчёты, без экрана. Работает и в браузере, и в тестах Node.
 // Даты хранятся ключами 'ГГГГ-ММ-ДД' по местному времени, час: число 0–23.
 
 export const KINDS = {
-  sleep: 'Сон',
-  study: 'Учёба',
-  work: 'Работа',
-  goal: 'Цель',
-  gym: 'Зал',
-  food: 'Питание',
-  rest: 'Отдых',
-  phone: 'Телефон',
+  sleep: t('kind_sleep'),
+  study: t('kind_study'),
+  work: t('kind_work'),
+  goal: t('kind_goal'),
+  gym: t('kind_gym'),
+  food: t('kind_food'),
+  rest: t('kind_rest'),
+  phone: t('kind_phone'),
 };
 
 export const HOURS_IN_DAY = 24;
@@ -188,11 +189,4 @@ export function parse(text) {
 }
 
 // 1 час, 2 часа, 5 часов, 5,5 часа
-export function hoursWord(n) {
-  if (!Number.isInteger(n)) return 'часа';
-  const a = n % 10;
-  const b = n % 100;
-  if (a === 1 && b !== 11) return 'час';
-  if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return 'часа';
-  return 'часов';
-}
+export const hoursWord = word;

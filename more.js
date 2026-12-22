@@ -1,12 +1,13 @@
+import { t as tr, locale, dateFmt, lang, theme, setTheme, setLang } from './i18n.js?v=4';
 // Меню ☰, окно «168 часов» и профиль.
-import * as L from './logic.js?v=3';
-import * as P from './profile.js?v=3';
-import { toast } from './day.js?v=3';
+import * as L from './logic.js?v=4';
+import * as P from './profile.js?v=4';
+import { toast } from './day.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 const SVG = 'http://www.w3.org/2000/svg';
-const number = new Intl.NumberFormat('ru', { maximumFractionDigits: 1 });
-const short = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'long' });
+const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+const short = dateFmt({ day: 'numeric', month: 'long' });
 
 function el(tag, props = {}, ...kids) {
   const node = Object.assign(document.createElement(tag), props);
@@ -21,7 +22,7 @@ function icon(name) {
   svg.append(use);
   return svg;
 }
-const hours = (n) => `${number.format(n)} ч`;
+const hours = (n) => `${number.format(n)} ${tr('h')}`;
 
 // ── Профиль ──
 export function loadProfile() {
@@ -35,7 +36,7 @@ export function drawProfile(goal) {
   $('p-total').value = p?.goal.totalHours ?? '';
   $('p-week').value = p?.goal.weekHours ?? '';
   $('p-before').value = p?.goal.doneBefore ?? 0;
-  $('p-hint').textContent = p ? '' : `Пока стоит цель по умолчанию: ${goal.name}, ${goal.totalHours} ч, ${goal.weekHours} в неделю. Впиши свою.`;
+  $('p-hint').textContent = p ? '' : tr('p_hint', { goal: goal.name, total: goal.totalHours, week: goal.weekHours });
   $('p-error').textContent = '';
 }
 
@@ -48,16 +49,16 @@ export function initProfile(onSaved) {
     const error = P.checkProfile(draft);
     if (error) { $('p-error').textContent = error; return; }
     const profile = P.makeProfile(draft);
-    try { localStorage.setItem(P.PROFILE_KEY, JSON.stringify(profile)); } catch { toast('Не удалось сохранить. Проверь, не включён ли приватный режим.'); return; }
+    try { localStorage.setItem(P.PROFILE_KEY, JSON.stringify(profile)); } catch { toast(tr('save_fail')); return; }
     $('p-hint').textContent = '';
     $('p-error').textContent = '';
-    toast(profile.name ? `Готово, ${profile.name}. Летим к «${profile.goal.name}»` : `Готово. Летим к «${profile.goal.name}»`);
+    toast(profile.name ? tr('p_ok_name', { name: profile.name, goal: profile.goal.name }) : tr('p_ok', { goal: profile.goal.name }));
     onSaved(profile);
   });
 }
 
 // ── 168 часов: 7 строк по 24 точки, 8 часов сна серые ──
-const DAY_NAMES = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+const DAY_NAMES = tr('days');
 const SLEEP = 8;
 
 // Рисует сетку в box. wave: точки появляются волной; labels: подписи дней и часов.
@@ -84,15 +85,15 @@ export function drawDots(box, now, { wave = false, labels = false } = {}) {
 
 export function drawGrid(now, { wave = true } = {}) {
   const days = L.weekDays(now);
-  $('g-week').textContent = `Неделя ${short.format(days[0]).split(' ')[0]}–${short.format(days[6])}`;
+  $('g-week').textContent = tr('g_week', { a: short.format(days[0]).split(' ')[0], b: short.format(days[6]) });
   drawDots($('g-dots'), now, { wave: wave && !matchMedia('(prefers-reduced-motion: reduce)').matches, labels: true });
 }
 
 // ── Меню ──
 const ITEMS = [
-  ['', 'week', 'Неделя'], ['#day', 'vessel', 'Сегодня'], ['#168', 'ring', '168 часов'], ['#flight', 'plane', 'Полёт к цели'], ['#profile', 'user', 'Профиль'],
+  ['', 'week', tr('m_week')], ['#day', 'vessel', tr('m_today')], ['#168', 'ring', tr('m_168')], ['#flight', 'plane', tr('m_flight')], ['#profile', 'user', tr('m_profile')],
 ];
-export function initMenu(go) {
+export function initMenu(go, onTheme) {
   const menu = $('menu');
   const close = () => {
     if (!menu.open) return;
@@ -110,6 +111,14 @@ export function initMenu(go) {
     menu.showModal();
   }));
   $('menu-close').addEventListener('click', close);
+  // Тема и язык — внизу меню
+  const mark = (mode = theme()) => {
+    document.querySelectorAll('[data-set-theme]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setTheme === mode)));
+    document.querySelectorAll('[data-set-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setLang === lang)));
+  };
+  document.querySelectorAll('[data-set-theme]').forEach((b) => b.addEventListener('click', () => { setTheme(b.dataset.setTheme); mark(b.dataset.setTheme); setTimeout(() => onTheme?.(), 0); }));
+  document.querySelectorAll('[data-set-lang]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.setLang !== lang) setLang(b.dataset.setLang); }));
+  mark();
   menu.addEventListener('click', (e) => {
     const r = menu.getBoundingClientRect();
     if (e.target === menu && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) close();

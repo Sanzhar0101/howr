@@ -1,12 +1,13 @@
+import { t as tr, locale, dateFmt } from './i18n.js?v=4';
 // Окно «День»: общий сосуд на 24 часа и сосуды дел, которые заполняются пальцем.
-import * as T from './tasks.js?v=3';
-import { dateKey } from './logic.js?v=3';
+import * as T from './tasks.js?v=4';
+import { dateKey } from './logic.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'howr.tasks';
 const SVG = 'http://www.w3.org/2000/svg';
 const num = (n) => String(n).replace('.', ',');
-const range = (t) => (t.from === null ? 'без времени' : `${T.clock(t.from)}–${T.clock(t.from + t.hours)}`);
+const range = (t) => (t.from === null ? tr('no_time') : `${T.clock(t.from)}–${T.clock(t.from + t.hours)}`);
 
 function el(tag, props = {}, ...kids) {
   const node = Object.assign(document.createElement(tag), props);
@@ -40,7 +41,7 @@ function load() {
   const state = T.parseTasks(text);
   if (state) return state;
   try { localStorage.setItem(`${KEY}.broken.${Date.now()}`, text); } catch { /* места нет: старая запись останется до первого сохранения */ }
-  setTimeout(() => toast('Не удалось прочитать дела. Копия сохранена, начинаем с чистого дня.'), 0);
+  setTimeout(() => toast(tr('read_fail')), 0);
   return T.emptyTasks();
 }
 
@@ -58,7 +59,7 @@ export function addTask(key, task) {
 }
 
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { toast('Не удалось сохранить. Проверь, не включён ли приватный режим.'); }
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { toast(tr('save_fail')); }
 }
 
 function drawTotal() {
@@ -73,14 +74,14 @@ function drawTotal() {
   }));
   const used = T.usedHours(state, day);
   const done = T.doneHours(state, day);
-  $('d-total').setAttribute('aria-label', `Свободно ${num(free)} из 24 часов, сделано ${num(done)} из ${num(used)}`);
+  $('d-total').setAttribute('aria-label', tr('d_total_aria', { free: num(free), done: num(done), used: num(used) }));
   $('d-help').hidden = !tasks.length;
-  $('d-sum').textContent = !tasks.length ? 'День пока пустой' : done >= used ? 'Всё сделано' : `Сделано ${num(done)} из ${num(used)} ч`;
+  $('d-sum').textContent = !tasks.length ? tr('d_empty') : done >= used ? tr('d_all') : tr('d_sum', { done: num(done), used: num(used) });
 }
 
 function face(t, over) {
   return el('div', { className: over ? 'face over' : 'face', ariaHidden: over ? 'true' : null },
-    el('p', { className: 'count' }, el('b', { textContent: num(t.done) }), el('span', { textContent: `/${num(t.hours)} ч` })),
+    el('p', { className: 'count' }, el('b', { textContent: num(t.done) }), el('span', { textContent: `/${num(t.hours)} ${tr('h')}` })),
     el('div', {}, el('p', { className: t.name.split(/\s+/).some((w) => w.length > 10) ? 'name long' : 'name', textContent: t.name }), el('p', { className: 'when', textContent: range(t) })),
     el('div', { className: 'mark' }, icon(t.kind), icon('check')));
 }
@@ -103,19 +104,19 @@ function vessel(task) {
     node.style.setProperty('--need', t.hours / cap());
     node.classList.toggle('done', T.isFull(t));
     node.querySelectorAll('.count b').forEach((b) => { b.textContent = num(t.done); });
-    node.querySelectorAll('.count span').forEach((b) => { b.textContent = `/${num(t.hours)} ч`; });
+    node.querySelectorAll('.count span').forEach((b) => { b.textContent = `/${num(t.hours)} ${tr('h')}`; });
     node.querySelectorAll('.when').forEach((b) => { b.textContent = range(t); });
     node.setAttribute('aria-valuemax', t.hours);
     node.setAttribute('aria-valuenow', t.done);
-    node.setAttribute('aria-valuetext', T.isFull(t) ? `Сделано, ${num(t.hours)} ч` : `Сделано ${num(t.done)} из ${num(t.hours)} часов`);
-    node.setAttribute('aria-label', `${t.name}, ${range(t)}. Стрелки: сделано, Page Up и Page Down: сколько надо, Enter: настройки`);
+    node.setAttribute('aria-valuetext', T.isFull(t) ? tr('v_full', { n: num(t.hours) }) : tr('v_part', { done: num(t.done), all: num(t.hours) }));
+    node.setAttribute('aria-label', tr('v_aria', { name: t.name, range: range(t) }));
   };
   const cheer = () => {
     node.classList.remove('cheer');
     void node.offsetWidth;
     node.classList.add('cheer');
     navigator.vibrate?.([12, 40, 24]);
-    if (t.kind === 'goal') toast(`Самолёт пролетел ещё ${num(t.hours)} ч к цели`);
+    if (t.kind === 'goal') toast(tr('plane_flew', { n: num(t.hours) }));
   };
   const change = (value) => {
     const next = T.snap(value, t.hours);
@@ -186,15 +187,15 @@ function vessel(task) {
   return node;
 }
 
-const weekday = new Intl.DateTimeFormat('ru', { weekday: 'long' });
+const weekday = dateFmt({ weekday: 'long' });
 let shownDate = new Date();
 export function drawDay(date) {
   shownDate = date;
   day = dateKey(date);
   const isToday = day === dateKey(new Date());
   const name = weekday.format(date);
-  $('d-title').textContent = isToday ? 'Сегодня' : name[0].toUpperCase() + name.slice(1);
-  $('d-date').textContent = new Intl.DateTimeFormat('ru', isToday ? { weekday: 'long', day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long' }).format(date);
+  $('d-title').textContent = isToday ? tr('today') : name[0].toUpperCase() + name.slice(1);
+  $('d-date').textContent = dateFmt(isToday ? { weekday: 'long', day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long' }).format(date);
   drawTotal();
   document.querySelectorAll('#d-grid .task').forEach((n) => n.remove());
   $('d-add').before(...T.listTasks(state, day).map(vessel));
@@ -205,25 +206,25 @@ const redraw = () => drawDay(shownDate);
 let draft = null;
 
 function showDraft() {
-  $('s-hours').textContent = `${num(draft.hours)} ч`;
+  $('s-hours').textContent = `${num(draft.hours)} ${tr('h')}`;
   $('s-less').disabled = draft.hours <= T.STEP;
   $('s-more').disabled = draft.hours >= T.DAY_HOURS;
-  $('s-end').textContent = draft.from === null ? '' : draft.from + draft.hours > 24 ? 'не помещается до полуночи' : `до ${T.clock(draft.from + draft.hours)}`;
+  $('s-end').textContent = draft.from === null ? '' : draft.from + draft.hours > 24 ? tr('s_end_over') : tr('s_until', { t: T.clock(draft.from + draft.hours) });
   const free = T.DAY_HOURS - T.listTasks(state, day).filter((t) => t.id !== draft.id).reduce((n, t) => n + t.hours, 0) - draft.hours;
-  $('s-left').textContent = free >= 0 ? `В сутках останется ${num(free)} ч` : 'Столько часов в сутках уже нет';
+  $('s-left').textContent = free >= 0 ? tr('s_left', { n: num(free) }) : tr('s_none');
   $('s-error').textContent = '';
 }
 
 function openSheet(task) {
   const isNew = !task;
   draft = task ? { ...task } : { id: crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`, name: '', kind: 'goal', hours: 1, from: null, done: 0 };
-  $('s-title').textContent = isNew ? 'Новое дело' : 'Дело';
+  $('s-title').textContent = isNew ? tr('s_new') : tr('s_task');
   $('s-name').value = draft.name;
   $('s-from').value = draft.from === null ? '' : String(draft.from);
   $('sheet').querySelectorAll('[name=kind]').forEach((r) => { r.checked = r.value === draft.kind; });
-  $('s-save').textContent = isNew ? 'Добавить' : 'Сохранить';
+  $('s-save').textContent = isNew ? tr('s_add') : tr('s_save');
   $('s-more-actions').hidden = isNew;
-  $('s-full').textContent = T.isFull(draft) ? 'Ещё не сделано' : 'Сделано полностью';
+  $('s-full').textContent = T.isFull(draft) ? tr('s_undone') : tr('s_full');
   showDraft();
   $('sheet').showModal();
 }
@@ -240,9 +241,9 @@ function commit(next) {
 
 $('s-kinds').append(...Object.entries(T.TASK_KINDS).map(([kind, name]) => el('label', { className: `kind k-${kind}` },
   el('input', { type: 'radio', name: 'kind', value: kind, onchange: () => { draft.kind = kind; $('s-error').textContent = ''; } }), el('span', {}, icon(kind), name))));
-$('s-from').append(el('option', { value: '', textContent: 'Без времени' }), ...Array.from({ length: 48 }, (_, i) => el('option', { value: String(i / 2), textContent: T.clock(i / 2) })));
+$('s-from').append(el('option', { value: '', textContent: tr('s_no_time') }), ...Array.from({ length: 48 }, (_, i) => el('option', { value: String(i / 2), textContent: T.clock(i / 2) })));
 $('d-add').addEventListener('click', () => {
-  if (T.freeHours(state, day) < T.STEP) toast('Все 24 часа уже заняты.');
+  if (T.freeHours(state, day) < T.STEP) toast(tr('all_busy'));
   else openSheet(null);
 });
 $('s-name').addEventListener('input', (e) => { draft.name = e.target.value; $('s-error').textContent = ''; });
@@ -263,8 +264,8 @@ $('s-delete').addEventListener('click', () => {
   save();
   $('sheet').close();
   redraw();
-  toast(`«${removed.name}» удалено`, 'Вернуть', () => {
-    if (T.checkTask(state, removedDay, removed)) { toast('Вернуть не получилось: это время уже занято.'); return; }
+  toast(tr('removed', { name: removed.name }), tr('undo'), () => {
+    if (T.checkTask(state, removedDay, removed)) { toast(tr('undo_fail')); return; }
     state = T.putTask(state, removedDay, removed);
     save();
     redraw();

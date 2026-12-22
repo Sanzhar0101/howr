@@ -13,9 +13,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
-<link rel="stylesheet" href="day.css?v=4">
-<link rel="stylesheet" href="motion.css?v=2">
+<script>try{var m=localStorage.getItem('howr.theme');document.documentElement.dataset.theme=m||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');var l=localStorage.getItem('howr.lang');if(l)document.documentElement.lang=l}catch(e){}</script>
+<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="day.css?v=5">
+<link rel="stylesheet" href="motion.css?v=3">
 </head>
 <body>
 <svg width="0" height="0" class="defs" aria-hidden="true"><defs>
@@ -34,6 +35,8 @@
 <symbol id="i-gym" viewBox="0 0 24 24"><path d="M6.500 7v10M17.500 7v10M3.500 9.500v5M20.500 9.500v5M6.500 12h11"/></symbol>
 <symbol id="i-food" viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8a2 2 0 0 1-2 2M17 21V3c-2 1-3 4-3 8h3"/></symbol>
 <symbol id="i-rest" viewBox="0 0 24 24"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.500a2.500 2.500 0 0 1 0 5H17M8 3c0 1.500 1 1.500 1 3M12 3c0 1.500 1 1.500 1 3"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.400 1.400M18 18l1.400 1.400M2.500 12h2M19.500 12h2M4.600 19.400L6 18M18 6l1.400-1.400"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/></symbol>
 <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
 <symbol id="i-week" viewBox="0 0 24 24"><path d="M5 4v16M9.500 4v10M14 4v16M18.500 4v7"/></symbol>
 <symbol id="i-ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 7.600 10.500"/><path d="M12 9v3l2 2"/></symbol>
@@ -47,7 +50,7 @@
     <path id="in-path" d="M-30 430Q170 400 340 150" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9" mask="url(#in-mask)"/>
     <path id="in-plane" transform="translate(-60 440)" d="M20 0L-14 -14L-7 0L-14 14Z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
   </svg>
-  <div class="intro-text"><b>Howr</b><span>У тебя есть время. Мы покажем где</span></div>
+  <div class="intro-text"><b>Howr</b><span data-i18n="slogan">У тебя есть время. Мы покажем где</span></div>
 </div>
 <script>
 (() => {
@@ -93,26 +96,26 @@
 <main id="home" class="screen">
   <header class="top">
     <div><h1 id="weekday"></h1><p class="soft" id="date"></p></div>
-    <button class="icon" id="expand" type="button" aria-label="Раскрыть неделю" aria-pressed="false"><svg aria-hidden="true"><use href="#i-max"/></svg></button>
-    <a class="icon" href="#day" aria-label="Дела на сегодня"><svg aria-hidden="true"><use href="#i-vessel"/></svg></a>
-    <button class="icon menu-open" type="button" aria-label="Меню" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <button class="icon" id="expand" type="button" data-i18n-aria="expand" aria-label="Раскрыть неделю" aria-pressed="false"><svg aria-hidden="true"><use href="#i-max"/></svg></button>
+    <a class="icon" href="#day" data-i18n-aria="today_tasks" aria-label="Дела на сегодня"><svg aria-hidden="true"><use href="#i-vessel"/></svg></a>
+    <button class="icon menu-open" type="button" data-i18n-aria="menu" aria-label="Меню" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
   </header>
   <div class="weekwrap">
-    <div class="col ideal"><span>Идеал</span><div class="day" id="ideal" aria-label="Пример идеального дня"></div></div>
+    <div class="col ideal"><span data-i18n="ideal">Идеал</span><div class="day" id="ideal" data-i18n-aria="ideal_aria" aria-label="Пример идеального дня"></div></div>
     <div class="sep" aria-hidden="true"></div>
-    <section class="week" id="week" aria-label="Твоя неделя полосами"></section>
+    <section class="week" id="week" data-i18n-aria="week_aria" aria-label="Твоя неделя полосами"></section>
   </div>
-  <div class="caps"><p class="cap ideal-cap"><b>Твоя идеальная</b>таблица</p><p class="cap week-cap"><b>Твоя неделя</b>заполняется, когда ты добавляешь дела</p></div>
+  <div class="caps"><p class="cap ideal-cap"><b data-i18n="cap_ideal_b">Твоя идеальная</b><span data-i18n="cap_ideal">таблица</span></p><p class="cap week-cap"><b data-i18n="cap_week_b">Твоя неделя</b><span data-i18n="cap_week">заполняется, когда ты добавляешь дела</span></p></div>
   <ul class="legend" id="legend"></ul>
   <section class="card" id="card" aria-live="polite"></section>
-  <button class="ghost" id="ghost" type="button" aria-label="Открыть 168 часов недели"><span class="dots" id="ghost-dots" aria-hidden="true"></span><span class="tap-hint" id="tap-hint" aria-hidden="true">нажми</span></button>
+  <button class="ghost" id="ghost" type="button" data-i18n-aria="open168" aria-label="Открыть 168 часов недели"><span class="dots" id="ghost-dots" aria-hidden="true"></span><span class="tap-hint" id="tap-hint" aria-hidden="true" data-i18n="tap">нажми</span></button>
   <a class="track" id="track" href="#flight"></a>
 </main>
 
 <main id="flight" class="screen sky" hidden>
   <header class="top">
     <div><h1 id="f-name"></h1><p class="light" id="f-total"></p></div>
-    <a class="icon" href="#" aria-label="Назад"><svg aria-hidden="true"><use href="#i-back"/></svg></a>
+    <a class="icon" href="#" data-i18n-aria="back" aria-label="Назад"><svg aria-hidden="true"><use href="#i-back"/></svg></a>
   </header>
   <div class="landing"><p class="light" id="f-label"></p><p class="huge" id="f-date"></p></div>
   <svg class="route" id="route" viewBox="0 0 284 230" role="img"><defs><linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFA04D"/><stop offset="1" stop-color="#F2551F"/></linearGradient></defs>
@@ -120,79 +123,90 @@
     <path id="r-all" d="M14 212Q166 196 236 48" stroke-opacity=".5" stroke-width="3" stroke-dasharray="1 9"/>
     <path id="r-done" d="M14 212Q166 196 236 48" stroke-width="4"/>
     <path id="r-plane" class="plane" d="M20 0L-14 -14L-7 0L-14 14Z"/></svg>
-  <section class="stats"><div class="pair"><p><b id="f-done"></b><span class="soft">сделано</span></p><p><b id="f-left"></b><span class="soft">осталось</span></p></div><p id="f-tip"></p></section>
+  <section class="stats"><div class="pair"><p><b id="f-done"></b><span class="soft" data-i18n="f_done">сделано</span></p><p><b id="f-left"></b><span class="soft" data-i18n="f_left">осталось</span></p></div><p id="f-tip"></p></section>
 </main>
 
 <main id="day" class="screen night" hidden>
   <header class="top">
-    <a class="icon" href="#" id="d-back" aria-label="Назад"><svg aria-hidden="true"><use href="#i-back"/></svg></a>
+    <a class="icon" href="#" id="d-back" data-i18n-aria="back" aria-label="Назад"><svg aria-hidden="true"><use href="#i-back"/></svg></a>
     <div><h1 id="d-title">Сегодня</h1><p class="light" id="d-date"></p></div>
   </header>
   <section class="vessels" id="d-grid">
-    <div class="vessel total" id="d-total" role="img"><div class="layers" id="d-layers"></div><p class="total-text"><b id="d-free"></b><span>ч свободно</span></p></div>
-    <button class="vessel add" id="d-add" type="button"><svg aria-hidden="true"><use href="#i-plus"/></svg>Дело</button>
+    <div class="vessel total" id="d-total" role="img"><div class="layers" id="d-layers"></div><p class="total-text"><b id="d-free"></b><span data-i18n="free_h">ч свободно</span></p></div>
+    <button class="vessel add" id="d-add" type="button"><svg aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="add_task">Дело</span></button>
   </section>
   <p class="light hint" id="d-sum" aria-live="polite"></p>
-  <p class="light hint small" id="d-help">Тяни за полоску — сколько надо. Тяни ниже — сколько сделал.</p>
+  <p class="light hint small" id="d-help" data-i18n="d_help">Тяни за полоску — сколько надо. Тяни ниже — сколько сделал.</p>
 </main>
 
 <main id="h168" class="screen night" hidden>
   <header class="top">
-    <a class="icon back" href="#" id="g-back" aria-label="Назад"><svg aria-hidden="true"><use href="#i-back"/></svg></a>
-    <div><h1>168 часов</h1><p class="light" id="g-week"></p></div>
-    <button class="icon menu-open" type="button" aria-label="Меню" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <a class="icon back" href="#" id="g-back" data-i18n-aria="back" aria-label="Назад"><svg aria-hidden="true"><use href="#i-back"/></svg></a>
+    <div><h1 data-i18n="h168">168 часов</h1><p class="light" id="g-week"></p></div>
+    <button class="icon menu-open" type="button" data-i18n-aria="menu" aria-label="Меню" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
   </header>
-  <p class="g-lead">Сон забирает <b>56</b>.<br>Остальные <b class="g-mine">112 часов</b> — твои.</p>
-  <div class="dots big" id="g-dots" role="img" aria-label="Неделя: 7 дней по 24 часа. 8 часов сна в каждом дне, 16 часов твои."></div>
+  <p class="g-lead" data-i18n-html="g_lead">Сон забирает <b>56</b>.<br>Остальные <b class="g-mine">112 часов</b> — твои.</p>
+  <div class="dots big" id="g-dots" role="img" data-i18n-aria="g_aria" aria-label="Неделя: 7 дней по 24 часа. 8 часов сна в каждом дне, 16 часов твои."></div>
   <ul class="g-legend">
-    <li><i class="d sleep-d"></i>Сон, 8 ч в день</li>
-    <li><i class="d"></i>Твоё время</li>
-    <li><i class="d now-d"></i>Сейчас</li>
+    <li><i class="d sleep-d"></i><span data-i18n="g_sleep">Сон, 8 ч в день</span></li>
+    <li><i class="d"></i><span data-i18n="g_mine">Твоё время</span></li>
+    <li><i class="d now-d"></i><span data-i18n="g_now">Сейчас</span></li>
   </ul>
-  <p class="g-tip">Каждая точка — час твоей недели. Мы покажем, куда уходят белые.</p>
+  <p class="g-tip" data-i18n="g_tip">Каждая точка — час твоей недели. Мы покажем, куда уходят белые.</p>
 </main>
 
 <main id="profile" class="screen" hidden>
   <header class="top">
-    <a class="icon back" href="#" aria-label="Назад"><svg aria-hidden="true"><use href="#i-back"/></svg></a>
-    <div><h1>Профиль</h1><p class="soft">Твоя цель — от неё считается полёт</p></div>
-    <button class="icon menu-open" type="button" aria-label="Меню" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <a class="icon back" href="#" data-i18n-aria="back" aria-label="Назад"><svg aria-hidden="true"><use href="#i-back"/></svg></a>
+    <div><h1 data-i18n="p_title">Профиль</h1><p class="soft" data-i18n="p_sub">Твоя цель — от неё считается полёт</p></div>
+    <button class="icon menu-open" type="button" data-i18n-aria="menu" aria-label="Меню" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
   </header>
   <form class="p-form" id="p-form" novalidate>
-    <label class="field">Как тебя зовут<input id="p-name" type="text" maxlength="30" autocomplete="given-name" placeholder="Можно не писать"></label>
-    <label class="field">К какой цели летим<input id="p-goal" type="text" maxlength="20" autocomplete="off" placeholder="ЕНТ, IELTS, права…"></label>
+    <label class="field"><span data-i18n="p_name">Как тебя зовут</span><input id="p-name" type="text" maxlength="30" autocomplete="given-name" data-i18n-ph="p_name_ph" placeholder="Можно не писать"></label>
+    <label class="field"><span data-i18n="p_goal">К какой цели летим</span><input id="p-goal" type="text" maxlength="20" autocomplete="off" data-i18n-ph="p_goal_ph" placeholder="ЕНТ, IELTS, права…"></label>
     <div class="row">
-      <label class="field">Всего часов<input id="p-total" type="number" inputmode="numeric" min="1" max="10000" step="1"></label>
-      <label class="field">В неделю<input id="p-week" type="number" inputmode="numeric" min="1" max="112" step="1"></label>
+      <label class="field"><span data-i18n="p_total">Всего часов</span><input id="p-total" type="number" inputmode="numeric" min="1" max="10000" step="1"></label>
+      <label class="field"><span data-i18n="p_week">В неделю</span><input id="p-week" type="number" inputmode="numeric" min="1" max="112" step="1"></label>
     </div>
-    <label class="field">Уже сделано до Howr<input id="p-before" type="number" inputmode="numeric" min="0" step="1"></label>
+    <label class="field"><span data-i18n="p_before">Уже сделано до Howr</span><input id="p-before" type="number" inputmode="numeric" min="0" step="1"></label>
     <p class="soft p-hint" id="p-hint"></p>
     <p class="error" id="p-error" role="alert"></p>
-    <button class="btn" type="submit">Сохранить</button>
+    <button class="btn" type="submit" data-i18n="s_save">Сохранить</button>
   </form>
 </main>
 
-<dialog class="menu" id="menu" aria-label="Меню">
-  <div class="top"><b class="menu-logo">Howr</b><button class="icon" id="menu-close" type="button" aria-label="Закрыть"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<dialog class="menu" id="menu" data-i18n-aria="menu" aria-label="Меню">
+  <div class="top"><b class="menu-logo">Howr</b><button class="icon" id="menu-close" type="button" data-i18n-aria="close" aria-label="Закрыть"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
   <nav><ul id="menu-list"></ul></nav>
-  <p class="menu-foot">У тебя есть время.<br>Мы покажем где.</p>
+  <div class="menu-set">
+    <p class="set-label" data-i18n="m_theme">Тема</p>
+    <div class="seg" role="group" data-i18n-aria="m_theme" aria-label="Тема">
+      <button type="button" data-set-theme="light"><svg aria-hidden="true"><use href="#i-sun"/></svg><span data-i18n="m_light">Светлая</span></button>
+      <button type="button" data-set-theme="dark"><svg aria-hidden="true"><use href="#i-moon"/></svg><span data-i18n="m_dark">Тёмная</span></button>
+    </div>
+    <p class="set-label" data-i18n="m_lang">Язык</p>
+    <div class="seg" role="group" data-i18n-aria="m_lang" aria-label="Язык">
+      <button type="button" data-set-lang="ru" lang="ru">Рус</button><button type="button" data-set-lang="kk" lang="kk">Қаз</button><button type="button" data-set-lang="en" lang="en">Eng</button>
+    </div>
+  </div>
+  <p class="menu-foot" data-i18n-html="foot">У тебя есть время.<br>Мы покажем где.</p>
 </dialog>
 
 <dialog class="sheet" id="sheet" aria-labelledby="s-title"><form id="s-form" novalidate>
-  <div class="top"><h2 id="s-title"></h2><button class="icon" id="s-close" type="button" aria-label="Закрыть"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
-  <label class="field">Что делаем<input id="s-name" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="ЕНТ"></label>
-  <fieldset class="kinds" id="s-kinds" aria-label="Вид дела"></fieldset>
+  <div class="top"><h2 id="s-title"></h2><button class="icon" id="s-close" type="button" data-i18n-aria="close" aria-label="Закрыть"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <label class="field"><span data-i18n="s_what">Что делаем</span><input id="s-name" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" data-i18n-ph="default_goal" placeholder="ЕНТ"></label>
+  <fieldset class="kinds" id="s-kinds" data-i18n-aria="s_kind" aria-label="Вид дела"></fieldset>
   <div class="row">
-    <div class="field">Сколько<div class="stepper"><button id="s-less" type="button" aria-label="Меньше на полчаса">−</button><output id="s-hours"></output><button id="s-more" type="button" aria-label="Больше на полчаса">+</button></div></div>
-    <label class="field">Начало<select id="s-from"></select></label>
+    <div class="field"><span data-i18n="s_how">Сколько</span><div class="stepper"><button id="s-less" type="button" data-i18n-aria="s_less" aria-label="Меньше на полчаса">−</button><output id="s-hours"></output><button id="s-more" type="button" data-i18n-aria="s_more" aria-label="Больше на полчаса">+</button></div></div>
+    <label class="field"><span data-i18n="s_start">Начало</span><select id="s-from"></select></label>
   </div>
   <div class="under soft"><span id="s-left"></span><span id="s-end"></span></div>
   <p class="error" id="s-error" role="alert"></p>
   <button class="btn" id="s-save" type="submit"></button>
-  <div class="pairbtn" id="s-more-actions"><button class="btn quiet" id="s-full" type="button"></button><button class="btn quiet danger" id="s-delete" type="button">Удалить</button></div>
+  <div class="pairbtn" id="s-more-actions"><button class="btn quiet" id="s-full" type="button"></button><button class="btn quiet danger" id="s-delete" type="button" data-i18n="s_delete">Удалить</button></div>
 </form></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <noscript>Чтобы Howr заработал, включи JavaScript в браузере.</noscript>
-<script type="module" src="app.js?v=4"></script>
+<script type="module" src="app.js?v=5"></script>
 </body>
 </html>

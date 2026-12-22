@@ -1,5 +1,6 @@
+import { t } from './i18n.js?v=4';
 // Профиль: имя и цель человека. Только расчёты и проверки, без экрана.
-import { weekTotals, KINDS } from './logic.js?v=3';
+import { weekTotals, KINDS } from './logic.js?v=4';
 
 export const PROFILE_KEY = 'howr.profile';
 const VERSION = 1;
@@ -7,13 +8,13 @@ const whole = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
 
 // Вернёт текст ошибки или null.
 export function checkProfile(p) {
-  if (typeof p?.name !== 'string' || p.name.trim().length > 30) return 'Имя — не длиннее 30 букв.';
+  if (typeof p?.name !== 'string' || p.name.trim().length > 30) return t('pe_name');
   const g = p.goal;
-  if (typeof g?.name !== 'string' || !g.name.trim()) return 'Напиши, к какой цели летим.';
-  if (g.name.trim().length > 20) return 'Название цели — не длиннее 20 букв.';
-  if (!whole(g.totalHours, 1, 10000)) return 'Сколько всего часов нужно: целое число от 1 до 10 000.';
-  if (!whole(g.weekHours, 1, 112)) return 'Часов в неделю: целое число от 1 до 112.';
-  if (!whole(g.doneBefore, 0, g.totalHours)) return 'Уже сделано: от 0 до всех часов цели.';
+  if (typeof g?.name !== 'string' || !g.name.trim()) return t('pe_goal');
+  if (g.name.trim().length > 20) return t('pe_goal_len');
+  if (!whole(g.totalHours, 1, 10000)) return t('pe_total');
+  if (!whole(g.weekHours, 1, 112)) return t('pe_week');
+  if (!whole(g.doneBefore, 0, g.totalHours)) return t('pe_before');
   return null;
 }
 

@@ -1,18 +1,20 @@
-import * as L from './logic.js?v=3';
-import { drawDay, currentTasks, addTask, toast } from './day.js?v=3';
-import * as K from './link.js?v=3';
-import { clock, listTasks } from './tasks.js?v=3';
-import { applyProfile } from './profile.js?v=3';
-import { loadProfile, drawProfile, initProfile, drawDots, drawGrid, initMenu } from './more.js?v=3';
+import { t, t as tr, locale, applyStatic, dateFmt } from './i18n.js?v=4';
+import * as L from './logic.js?v=4';
+import { drawDay, currentTasks, addTask, toast } from './day.js?v=4';
+import * as K from './link.js?v=4';
+import { clock, listTasks } from './tasks.js?v=4';
+import { applyProfile } from './profile.js?v=4';
+import { loadProfile, drawProfile, initProfile, drawDots, drawGrid, initMenu } from './more.js?v=4';
 
 const $ = (id) => document.getElementById(id);
+applyStatic();
 const WEEK_KEY = 'howr.week'; // настоящая неделя; старый пример лежал в howr.demo и больше не читается
 const SVG = 'http://www.w3.org/2000/svg';
-const DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
-const longDate = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'long' });
-const fullDate = new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'long', year: 'numeric' });
-const weekday = new Intl.DateTimeFormat('ru', { weekday: 'long' });
-const number = new Intl.NumberFormat('ru', { maximumFractionDigits: 1 });
+const DAYS = t('days');
+const longDate = dateFmt({ day: 'numeric', month: 'long' });
+const fullDate = dateFmt({ day: 'numeric', month: 'long', year: 'numeric' });
+const weekday = dateFmt({ weekday: 'long' });
+const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
 const rounded = (n) => Math.round(n * 10) / 10;
 const LINE = { goal: '#F2551F', study: '#9468BE', work: '#E57A93', sleep: '#4D4A9C', gym: '#C24A62', food: '#E09A2E', rest: '#7F8CD6', other: '#A9A3B8' };
 const newId = () => crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
@@ -35,7 +37,7 @@ function icon(name) {
 // Пустая неделя человека. Пока профиль не заполнен, цель по умолчанию — ЕНТ.
 function baseState() {
   const s = L.emptyState();
-  s.goal = { name: 'ЕНТ', totalHours: 100, weekHours: 15, doneBefore: 0 };
+  s.goal = { name: t('default_goal'), totalHours: 100, weekHours: 15, doneBefore: 0 };
   return s;
 }
 
@@ -63,7 +65,7 @@ function block({ from, to }, kind, planned = false) {
   const node = el('div', { className: `block ${planned ? 'plan' : kind}` });
   node.style.setProperty('--from', from);
   node.style.setProperty('--to', to);
-  node.title = `${planned ? 'План: ' : ''}${kindName(kind)}, ${from}:00–${to}:00`;
+  node.title = `${planned ? t('plan_prefix') : ''}${kindName(kind)}, ${from}:00–${to}:00`;
   if (to - from > 1) node.append(icon(kind));
   return node;
 }
@@ -74,7 +76,7 @@ function piece(t, from, to, planned) {
   node.style.setProperty('--from', from);
   node.style.setProperty('--to', to);
   if (planned) node.style.setProperty('--line', LINE[t.kind]);
-  node.title = `${planned ? 'План: ' : ''}${t.name}, ${clock(from)}–${clock(to)}`;
+  node.title = `${planned ? tr('plan_prefix') : ''}${t.name}, ${clock(from)}–${clock(to)}`;
   if (to - from > 1) node.append(icon(t.kind));
   return node;
 }
@@ -93,7 +95,7 @@ function drawWeek(now, s) {
       ...L.groupHours(s.plans[key] ?? []).map((b) => block(b, 'goal', true)),
       ...taskBlocks(key));
     const col = el('div', { className: `col${key === today ? ' today' : ''}`, tabIndex: 0, role: 'button',
-      ariaLabel: `Открыть ${weekday.format(d)}, ${longDate.format(d)}` }, el('span', { textContent: DAYS[i] }), day);
+      ariaLabel: t('open_day', { day: `${weekday.format(d)}, ${longDate.format(d)}` }) }, el('span', { textContent: DAYS[i] }), day);
     col.dataset.key = key;
     return col;
   }));
@@ -116,15 +118,15 @@ function drawCard(now, s) {
   let content;
   if (task) {
     const left = task.hours - task.done;
-    content = [p('soft', task.done ? 'Сосуд уже наливается' : `Сегодня в ${clock(task.from)}`),
-      p('mid', `${task.name}, ${task.done ? `осталось ${amount(left)}` : amount(left)}`), p('soft', 'Заполни сосуд, и самолёт полетит дальше'),
-      el('button', { type: 'button', className: 'btn quiet', textContent: 'Открыть сосуд', onclick: () => { location.hash = '#day'; } })];
+    content = [p('soft', task.done ? t('vessel_filling') : t('today_at', { time: clock(task.from) })),
+      p('mid', `${task.name}, ${task.done ? t('left', { n: amount(left) }) : amount(left)}`), p('soft', t('fill_vessel')),
+      el('button', { type: 'button', className: 'btn quiet', textContent: t('open_vessel'), onclick: () => { location.hash = '#day'; } })];
   } else if (next) {
-    content = [p('soft', `Сегодня в ${next.from}:00`), p('mid', `${state.goal.name}, ${hours(next)}`), p('soft', 'Сделаешь, и самолёт полетит дальше'),
-      button('Отменить', true, (s) => L.cancelPlan(s, { date: key, ...next }))];
+    content = [p('soft', t('today_at', { time: `${next.from}:00` })), p('mid', `${state.goal.name}, ${hours(next)}`), p('soft', t('do_it')),
+      button(t('cancel'), true, (s) => L.cancelPlan(s, { date: key, ...next }))];
   } else if (found) {
-    content = [p('soft', 'Нашлось время'), p('big', hours(found)), p('soft', `Сегодня с ${found.from} до ${found.to}. Обычно его забирает телефон`),
-      el('button', { type: 'button', className: 'btn', textContent: `Отдать ${state.goal.name}`, onclick: () => {
+    content = [p('soft', t('found')), p('big', hours(found)), p('soft', t('found_when', { from: found.from, to: found.to })),
+      el('button', { type: 'button', className: 'btn', textContent: t('give', { goal: state.goal.name }), onclick: () => {
         const error = addTask(key, { id: newId(), name: state.goal.name, kind: 'goal', hours: found.to - found.from, from: found.from, done: 0 });
         if (error) toast(error);
         draw();
@@ -134,10 +136,10 @@ function drawCard(now, s) {
     const today = listTasks(currentTasks(), key);
     const used = today.reduce((n, t) => n + t.hours, 0);
     const done = today.reduce((n, t) => n + t.done, 0);
-    const open = (primary) => el('button', { type: 'button', className: primary ? 'btn' : 'btn quiet', textContent: 'Открыть сегодня', onclick: () => openDay(key) });
-    if (!today.length) content = [p('soft', 'Твоя таблица пока пустая'), p('mid', 'Начни с одного дела'), p('soft', 'Добавь дело в сосуд — и таблица начнёт заполняться'), open(true)];
-    else if (done >= used) content = [p('soft', 'Все сосуды полные'), p('mid', 'На сегодня всё'), p('soft', 'Завтра продолжим')];
-    else content = [p('soft', 'Сегодня сделано'), p('mid', `${number.format(done)} из ${amount(used)}`), p('soft', 'Наливай сосуды — и таблица закрасится'), open(false)];
+    const open = (primary) => el('button', { type: 'button', className: primary ? 'btn' : 'btn quiet', textContent: t('open_today'), onclick: () => openDay(key) });
+    if (!today.length) content = [p('soft', t('empty_soft')), p('mid', t('empty_mid')), p('soft', t('empty_hint')), open(true)];
+    else if (done >= used) content = [p('soft', t('all_full')), p('mid', t('all_done')), p('soft', t('tomorrow'))];
+    else content = [p('soft', t('done_today')), p('mid', t('of', { a: number.format(done), b: amount(used) })), p('soft', t('pour')), open(false)];
   }
   $('card').replaceChildren(...content);
 }
@@ -160,9 +162,9 @@ function drawTrack(now, s) {
   shape.setAttribute('d', 'M15 8L1 1.5L4 8L1 14.5Z');
   plane.append(shape);
   bar.append(fill, ahead, plane);
-  const text = `${number.format(done)}${plan ? ` + ${number.format(plan)}` : ''} из ${state.goal.weekHours} ч`;
+  const text = t('track_text', { done: number.format(done), plan: plan ? ` + ${number.format(plan)}` : '', week: state.goal.weekHours });
   $('track').replaceChildren(el('b', { textContent: state.goal.name }), bar, el('span', { className: 'soft', textContent: text }));
-  $('track').setAttribute('aria-label', `${state.goal.name}: ${text} за неделю. Открыть полёт к цели`);
+  $('track').setAttribute('aria-label', t('track_aria', { goal: state.goal.name, text }));
 }
 
 function drawFlight(now, s) {
@@ -170,15 +172,15 @@ function drawFlight(now, s) {
   const faster = L.forecast(s, now, 1);
   const show = (d) => (d.getFullYear() === now.getFullYear() || d - now < 300 * 864e5 ? longDate : fullDate).format(d);
   $('f-name').textContent = state.goal.name;
-  $('f-total').textContent = `Цель: ${state.goal.totalHours} ${L.hoursWord(state.goal.totalHours)}`;
-  $('f-done').textContent = `${number.format(f.done)} ч`;
-  $('f-left').textContent = `${number.format(f.left)} ч`;
-  $('f-label').textContent = f.left === 0 ? 'Цель' : 'Посадка';
-  $('f-date').textContent = f.left === 0 ? 'Долетел!' : f.date ? show(f.date) : 'Пока неизвестно';
+  $('f-total').textContent = t('f_goal', { n: state.goal.totalHours, word: L.hoursWord(state.goal.totalHours) });
+  $('f-done').textContent = `${number.format(f.done)} ${t('h')}`;
+  $('f-left').textContent = `${number.format(f.left)} ${t('h')}`;
+  $('f-label').textContent = f.left === 0 ? t('f_target') : t('f_landing');
+  $('f-date').textContent = f.left === 0 ? t('f_arrived') : f.date ? show(f.date) : t('f_unknown');
   const pace = rounded(f.perWeek);
-  if (f.left === 0) $('f-tip').textContent = 'Все часы сделаны.';
-  else if (!f.date) $('f-tip').textContent = `Отдай цели первый час, и появится дата. По часу в день сядешь ${show(faster.date)}.`;
-  else $('f-tip').textContent = `Сейчас темп ${number.format(pace)} ${L.hoursWord(pace)} в неделю. Добавишь час в день и сядешь ${show(faster.date)}.`;
+  if (f.left === 0) $('f-tip').textContent = t('f_all');
+  else if (!f.date) $('f-tip').textContent = t('f_first', { date: show(faster.date) });
+  else $('f-tip').textContent = t('f_pace', { n: number.format(pace), word: L.hoursWord(pace), date: show(faster.date) });
 
   const path = $('r-all');
   const length = path.getTotalLength();
@@ -189,7 +191,7 @@ function drawFlight(now, s) {
   $('r-done').setAttribute('stroke-dasharray', `${at} ${length}`);
   $('r-done').style.visibility = at > 0 ? 'visible' : 'hidden';
   $('r-plane').setAttribute('transform', `translate(${a.x} ${a.y}) rotate(${(Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI})`);
-  $('route').setAttribute('aria-label', `Пройдено ${Math.round(share * 100)} процентов пути`);
+  $('route').setAttribute('aria-label', t('route_aria', { n: Math.round(share * 100) }));
 }
 
 function draw() {
@@ -201,7 +203,7 @@ function draw() {
   for (const id of ['home', 'flight', 'day', 'h168', 'profile']) $(id).hidden = id !== view;
   const color = { flight: '#2F3270', day: '#15162F', h168: '#15162F' }[view];
   document.documentElement.style.background = color ?? '';
-  document.querySelector('meta[name=theme-color]').content = color ?? '#FAF6FB';
+  document.querySelector('meta[name=theme-color]').content = color ?? (document.documentElement.dataset.theme === 'dark' ? '#12132A' : '#FAF6FB');
   const s = K.withTasks(state, currentTasks());
   if (view === 'flight') drawFlight(now, s);
   else if (view === 'day') drawDay(dayFromHash() ?? now);
@@ -213,7 +215,7 @@ function draw() {
 function toggleWeek() {
   const open = $('home').classList.toggle('full');
   $('expand').setAttribute('aria-pressed', open);
-  $('expand').setAttribute('aria-label', open ? 'Свернуть неделю' : 'Раскрыть неделю');
+  $('expand').setAttribute('aria-label', open ? t('collapse') : t('expand'));
 }
 
 // #day/2026-12-24 — день недели; просто #day — сегодня.
@@ -318,7 +320,7 @@ $('d-back').addEventListener('click', (e) => {
   morph(key, () => go(''));
 });
 $('expand').addEventListener('click', toggleWeek);
-initMenu(go);
+initMenu(go, draw);
 initProfile((profile) => { state = applyProfile(state, profile); save(new Date()); });
 window.addEventListener('hashchange', () => { $('toast').hidden = true; draw(); window.scrollTo(0, 0); });
 window.addEventListener('popstate', () => { $('toast').hidden = true; draw(); });

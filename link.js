@@ -1,5 +1,5 @@
 // Связка сосудов с неделей и полётом: только расчёты.
-import { dateKey, weekDays, KINDS } from './logic.js?v=3';
+import { dateKey, weekDays, KINDS } from './logic.js?v=4';
 
 const listOf = (tasks, key) => tasks.days[key] ?? [];
 
