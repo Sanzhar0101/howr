@@ -1,4 +1,4 @@
-import { t, lang } from './i18n.js?v=4';
+import { t, lang } from './i18n.js?v=5';
 // Дела дня и сосуды: только расчёты. День: 24 часа, каждое дело забирает из него свои.
 export const DAY_HOURS = 24;
 export const STEP = 0.5;

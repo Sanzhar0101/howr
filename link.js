@@ -1,5 +1,5 @@
 // Связка сосудов с неделей и полётом: только расчёты.
-import { dateKey, weekDays, KINDS } from './logic.js?v=4';
+import { dateKey, weekDays, KINDS } from './logic.js?v=5';
 
 const listOf = (tasks, key) => tasks.days[key] ?? [];
 
@@ -48,4 +48,23 @@ export function nextGoal(tasks, now) {
   return listOf(tasks, dateKey(now))
     .filter((t) => t.kind === 'goal' && t.from !== null && t.done < t.hours && t.from + t.hours > hour)
     .sort((a, b) => a.from - b.from)[0] ?? null;
+}
+
+// Где показать дела на полосе дня. Дела со временем стоят на своём месте,
+// дела без времени встают в первый свободный промежуток с 8:00 (если нет — с полуночи).
+export function placeTasks(list) {
+  const slots = new Array(48).fill(false);
+  const take = (from, hours) => { for (let i = from * 2; i < (from + hours) * 2; i += 1) slots[i] = true; };
+  const fits = (s, n) => s + n <= 48 && slots.slice(s, s + n).every((x) => !x);
+  const out = [];
+  list.filter((t) => t.from !== null).forEach((t) => { take(t.from, t.hours); out.push({ ...t, at: t.from }); });
+  list.filter((t) => t.from === null).forEach((t) => {
+    const n = Math.round(t.hours * 2);
+    const order = [...Array(48).keys()].map((i) => (i + 16) % 48);
+    const s = order.find((i) => fits(i, n));
+    if (s === undefined) return;
+    take(s / 2, t.hours);
+    out.push({ ...t, at: s / 2 });
+  });
+  return out;
 }

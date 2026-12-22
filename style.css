@@ -193,3 +193,8 @@ html[data-theme=dark] .danger{color:#FF8A80}
 .seg button:active{transform:scale(.95)}
 .menu-set+.menu-foot{margin-top:16px}
 html.vt-theme::view-transition-old(root),html.vt-theme::view-transition-new(root){animation-duration:.5s;animation-timing-function:cubic-bezier(.32,.72,0,1)}
+
+/* «Идеал» минималистично: без значков, мягкие тона, тонкие зазоры */
+.col.ideal .day{background:transparent;box-shadow:none}
+.block.soft-b{opacity:.82;border-radius:6px;top:calc(var(--from)/24*100% + 1.5px);height:calc((var(--to) - var(--from))/24*100% - 3px)}
+html[data-theme=dark] .block.soft-b{opacity:.9}

@@ -75,3 +75,14 @@ test('«Нашлось время» не предлагает часы, где �
   assert.deepEqual(L.findTime(s, now), { date: key, from: 18, to: 20 });
   assert.deepEqual(L.findTime(s, now, { busy: [18] }), { date: key, from: 19, to: 20 });
 });
+
+test('дела без времени встают в первый свободный промежуток с 8:00', async () => {
+  const { placeTasks } = await import('../link.js');
+  const list = [
+    { id: 'a', name: 'Учёба', kind: 'study', hours: 2, from: 8, done: 0 },
+    { id: 'b', name: 'Зал', kind: 'gym', hours: 1, from: null, done: 0 },
+    { id: 'c', name: 'ЕНТ', kind: 'goal', hours: 1.5, from: null, done: 1 },
+  ];
+  const at = Object.fromEntries(placeTasks(list).map((t) => [t.id, t.at]));
+  assert.deepEqual(at, { a: 8, b: 10, c: 11 });
+});

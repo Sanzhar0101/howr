@@ -77,3 +77,12 @@
 .night.enter-fallback{animation:enter .45s cubic-bezier(.2,.9,.25,1)}
 @keyframes enter{from{opacity:0;transform:scale(.92)}}
 @media (prefers-reduced-motion:reduce){.need,.grip{transition:none!important}.night.enter-fallback{animation:none}}
+
+/* Сосуд дела: пустой, чуть тронут своим цветом, наливается снизу до потолка */
+.task{background:color-mix(in srgb,var(--b) 16%,rgba(255,255,255,.07));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--a) 30%,transparent)}
+.task .fill{box-shadow:inset 0 2px 0 rgba(255,255,255,.55)}
+.task.done{box-shadow:inset 0 0 0 1.5px var(--a),0 0 24px -6px var(--b)}
+/* Большой сосуд на 24 ч: план — тусклым цветом дела, сделанное — ярким */
+.layer{background:color-mix(in srgb,var(--b) 42%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 rgba(21,22,47,.25)}
+.layer i{background:linear-gradient(180deg,var(--a),var(--b));transition:height .35s cubic-bezier(.32,.72,0,1)}
+.layer.full i{background:linear-gradient(180deg,color-mix(in srgb,var(--a) 70%,#fff),var(--a));box-shadow:0 0 14px color-mix(in srgb,var(--a) 60%,transparent)}

@@ -1,7 +1,7 @@
-import { t as tr, locale, dateFmt } from './i18n.js?v=4';
+import { t as tr, locale, dateFmt } from './i18n.js?v=5';
 // Окно «День»: общий сосуд на 24 часа и сосуды дел, которые заполняются пальцем.
-import * as T from './tasks.js?v=4';
-import { dateKey } from './logic.js?v=4';
+import * as T from './tasks.js?v=5';
+import { dateKey } from './logic.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'howr.tasks';
@@ -67,7 +67,7 @@ function drawTotal() {
   const tasks = T.listTasks(state, day);
   $('d-free').textContent = num(free);
   $('d-layers').replaceChildren(...tasks.map((t) => {
-    const layer = el('div', { className: `layer k-${t.kind}` }, el('i'));
+    const layer = el('div', { className: `layer k-${t.kind}${T.isFull(t) ? ' full' : ''}`, title: t.name }, el('i'));
     layer.style.height = `${(t.hours / T.DAY_HOURS) * 100}%`;
     layer.firstChild.style.height = `${(t.done / t.hours) * 100}%`;
     return layer;
@@ -86,22 +86,19 @@ function face(t, over) {
     el('div', { className: 'mark' }, icon(t.kind), icon('check')));
 }
 
-// Сосуд дела, вариант Б: светлый слой с ручкой — сколько надо, заливка — сколько сделал.
-// Шкала сосуда: 12 часов (или больше, если дело длиннее).
-const GRIP = 26;
+// Сосуд дела: пустой, наливается снизу вверх. Высота сосуда = сколько часов надо (потолок).
+// Половина сосуда — полпути, доверху — дело сделано. Выше потолка не налить.
 function vessel(task) {
   let t = task;
-  const cap = () => Math.max(12, t.hours);
   const node = el('div', { className: `vessel task k-${t.kind}`, tabIndex: 0 },
-    el('div', { className: 'need' }), el('div', { className: 'fill' }), el('div', { className: 'grip' }), face(t), face(t, true));
+    el('div', { className: 'fill' }), face(t), face(t, true));
   node.dataset.id = t.id;
   node.setAttribute('role', 'slider');
   node.setAttribute('aria-orientation', 'vertical');
   node.setAttribute('aria-valuemin', 0);
 
   const paint = (level = t.done) => {
-    node.style.setProperty('--level', level / cap());
-    node.style.setProperty('--need', t.hours / cap());
+    node.style.setProperty('--level', Math.min(1, Math.max(0, level / t.hours)));
     node.classList.toggle('done', T.isFull(t));
     node.querySelectorAll('.count b').forEach((b) => { b.textContent = num(t.done); });
     node.querySelectorAll('.count span').forEach((b) => { b.textContent = `/${num(t.hours)} ${tr('h')}`; });
@@ -128,36 +125,21 @@ function vessel(task) {
     if (T.isFull(t) && !wasFull) cheer();
     else navigator.vibrate?.(4);
   };
-  // Сколько надо: не меньше получаса, и только пока есть свободные часы и время не налезает на другое дело.
-  const plan = (value) => {
-    let h = Math.min(cap(), Math.max(T.STEP, Math.round(value / T.STEP) * T.STEP));
-    const blocked = h > t.hours && T.checkTask(state, day, { ...t, hours: h });
-    while (h > t.hours && T.checkTask(state, day, { ...t, hours: h })) h -= T.STEP;
-    if (blocked && !node.dataset.warned) { node.dataset.warned = '1'; toast(blocked); }
-    if (h === t.hours) return false;
-    t = { ...t, hours: h, done: Math.min(t.done, h) };
-    state = T.putTask(state, day, t);
-    drawTotal();
-    navigator.vibrate?.(4);
-    return true;
-  };
 
   let drag = null;
   node.addEventListener('pointerdown', (e) => {
     if (e.button || drag) return;
     const box = node.getBoundingClientRect();
-    const line = box.bottom - (t.hours / cap()) * box.height;
-    const mode = Math.abs(e.clientY - line) <= GRIP ? 'need' : 'done';
-    drag = { id: e.pointerId, y: e.clientY, mode, start: mode === 'need' ? t.hours : t.done, height: box.height, moved: false, scale: cap() };
+    drag = { id: e.pointerId, y: e.clientY, start: t.done, height: box.height, moved: false };
     node.setPointerCapture(e.pointerId);
   });
   node.addEventListener('pointermove', (e) => {
     if (!drag || e.pointerId !== drag.id) return;
     const dy = drag.y - e.clientY;
     if (!drag.moved && Math.abs(dy) < 5) return;
-    if (!drag.moved) { drag.moved = true; node.classList.add('held', drag.mode === 'need' ? 'planning' : 'filling'); }
-    const raw = drag.start + (dy / drag.height) * drag.scale;
-    if (drag.mode === 'need') { plan(raw); paint(); return; }
+    if (!drag.moved) { drag.moved = true; node.classList.add('held'); }
+    const raw = drag.start + (dy / drag.height) * t.hours;
+    // Упёрся в потолок или в дно — сосуд чуть тянется, как резиновый
     const over = raw > t.hours ? raw - t.hours : Math.min(0, raw);
     node.style.setProperty('--pull', Math.max(-1, Math.min(1, over / t.hours)));
     change(raw);
@@ -167,8 +149,7 @@ function vessel(task) {
     if (!drag || e.pointerId !== drag.id) return;
     const { moved } = drag;
     drag = null;
-    node.classList.remove('held', 'planning', 'filling');
-    delete node.dataset.warned;
+    node.classList.remove('held');
     node.style.setProperty('--pull', 0);
     paint();
     if (moved) save();
@@ -178,9 +159,7 @@ function vessel(task) {
   node.addEventListener('pointercancel', (e) => end(e, true));
   node.addEventListener('keydown', (e) => {
     const to = { ArrowUp: t.done + T.STEP, ArrowRight: t.done + T.STEP, ArrowDown: t.done - T.STEP, ArrowLeft: t.done - T.STEP, Home: 0, End: t.hours }[e.key];
-    const need = { PageUp: t.hours + T.STEP, PageDown: t.hours - T.STEP }[e.key];
     if (to !== undefined) { e.preventDefault(); change(to); paint(); save(); }
-    else if (need !== undefined) { e.preventDefault(); if (plan(need)) save(); paint(); }
     else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSheet(t); }
   });
   paint();

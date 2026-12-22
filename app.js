@@ -1,10 +1,10 @@
-import { t, t as tr, locale, applyStatic, dateFmt } from './i18n.js?v=4';
-import * as L from './logic.js?v=4';
-import { drawDay, currentTasks, addTask, toast } from './day.js?v=4';
-import * as K from './link.js?v=4';
-import { clock, listTasks } from './tasks.js?v=4';
-import { applyProfile } from './profile.js?v=4';
-import { loadProfile, drawProfile, initProfile, drawDots, drawGrid, initMenu } from './more.js?v=4';
+import { t, t as tr, locale, applyStatic, dateFmt } from './i18n.js?v=5';
+import * as L from './logic.js?v=5';
+import { drawDay, currentTasks, addTask, toast } from './day.js?v=5';
+import * as K from './link.js?v=5';
+import { clock, listTasks } from './tasks.js?v=5';
+import { applyProfile } from './profile.js?v=5';
+import { loadProfile, drawProfile, initProfile, drawDots, drawGrid, initMenu } from './more.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 applyStatic();
@@ -42,7 +42,7 @@ function baseState() {
 }
 
 // «Твоя идеальная таблица»: пример полностью расписанного дня, все 24 часа.
-const IDEAL = [[0, 7, 'sleep'], [7, 8, 'food'], [8, 12, 'study'], [12, 13, 'food'], [13, 17, 'work'], [17, 18, 'rest'], [18, 20, 'gym'], [20, 21, 'food'], [21, 23, 'rest'], [23, 24, 'sleep']];
+const IDEAL = [[0, 8, 'sleep'], [8, 13, 'study'], [13, 14, 'food'], [14, 18, 'work'], [18, 20, 'gym'], [20, 24, 'rest']];
 function load(now) {
   try {
     const saved = JSON.parse(localStorage.getItem(WEEK_KEY));
@@ -80,13 +80,18 @@ function piece(t, from, to, planned) {
   if (to - from > 1) node.append(icon(t.kind));
   return node;
 }
-const taskBlocks = (key) => listTasks(currentTasks(), key).filter((t) => t.from !== null).flatMap((t) => [
-  ...(t.done ? [piece(t, t.from, t.from + t.done, false)] : []),
-  ...(t.done < t.hours ? [piece(t, t.from + t.done, t.from + t.hours, true)] : []),
+const taskBlocks = (key) => K.placeTasks(listTasks(currentTasks(), key)).flatMap((t) => [
+  ...(t.done ? [piece(t, t.at, t.at + t.done, false)] : []),
+  ...(t.done < t.hours ? [piece(t, t.at + t.done, t.at + t.hours, true)] : []),
 ]);
 
 function drawWeek(now, s) {
-  $('ideal').replaceChildren(...IDEAL.map(([from, to, kind]) => block({ from, to }, kind)));
+  $('ideal').replaceChildren(...IDEAL.map(([from, to, kind]) => {
+    const b = el('div', { className: `block ${kind} soft-b`, title: kindName(kind) });
+    b.style.setProperty('--from', from);
+    b.style.setProperty('--to', to);
+    return b;
+  }));
   const today = L.dateKey(now);
   $('week').replaceChildren(...L.weekDays(now).map((d, i) => {
     const key = L.dateKey(d);

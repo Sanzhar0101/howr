@@ -14,8 +14,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500&display=swap" rel="stylesheet">
 <script>try{var m=localStorage.getItem('howr.theme');document.documentElement.dataset.theme=m||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');var l=localStorage.getItem('howr.lang');if(l)document.documentElement.lang=l}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=6">
-<link rel="stylesheet" href="day.css?v=5">
+<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="day.css?v=6">
 <link rel="stylesheet" href="motion.css?v=3">
 </head>
 <body>
@@ -136,7 +136,7 @@
     <button class="vessel add" id="d-add" type="button"><svg aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="add_task">Дело</span></button>
   </section>
   <p class="light hint" id="d-sum" aria-live="polite"></p>
-  <p class="light hint small" id="d-help" data-i18n="d_help">Тяни за полоску — сколько надо. Тяни ниже — сколько сделал.</p>
+  <p class="light hint small" id="d-help" data-i18n="d_help">Тяни сосуд вверх — сколько сделал. Доверху — дело готово. Нажми — настройки.</p>
 </main>
 
 <main id="h168" class="screen night" hidden>
@@ -207,6 +207,6 @@
 </form></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <noscript>Чтобы Howr заработал, включи JavaScript в браузере.</noscript>
-<script type="module" src="app.js?v=5"></script>
+<script type="module" src="app.js?v=6"></script>
 </body>
 </html>
