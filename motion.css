@@ -1,0 +1,110 @@
+/* Howr — компьютерная версия и движение «как у Apple».
+   Одна пружинная плавность на всё: быстрый старт, долгое мягкое торможение. */
+:root{--spring:cubic-bezier(.32,.72,0,1);--bounce:cubic-bezier(.34,1.4,.64,1)}
+
+/* ---------- Отклик на касание: всё мягко проседает и пружинит обратно ---------- */
+.btn,.icon,.track,.col:not(.ideal),.ghost,.menu nav a,.kind span{transition:transform .5s var(--spring),background-color .3s,box-shadow .4s var(--spring),filter .3s}
+.btn:active,.icon:active,.track:active,.menu nav a:active{transform:scale(.96);transition-duration:.12s}
+.col:not(.ideal):active{transform:scale(.97);transition-duration:.12s}
+.ghost:active{transform:scale(.98);transition-duration:.12s}
+@media (hover:hover){
+  .btn:hover{transform:translateY(-1px);box-shadow:0 10px 26px -10px rgba(242,85,31,.55)}
+  .btn.quiet:hover{box-shadow:0 10px 24px -14px rgba(26,24,22,.35),inset 0 0 0 1px rgba(26,24,22,.06)}
+  .icon:hover{background:rgba(26,24,22,.06)}
+  .night .icon:hover{background:rgba(255,255,255,.1)}
+  .col:not(.ideal):hover .day{box-shadow:inset 0 0 0 1.5px rgba(106,85,176,.35)}
+  .ghost:hover{transform:scale(1.015)}
+  .menu nav a:hover{background:rgba(26,24,22,.05)}
+}
+
+/* ---------- Появление экрана: ступеньками сверху вниз ---------- */
+.screen:not([hidden])>*{animation:rise-in .8s var(--spring) both}
+.screen:not([hidden])>:nth-child(2){animation-delay:.05s}
+.screen:not([hidden])>:nth-child(3){animation-delay:.1s}
+.screen:not([hidden])>:nth-child(4){animation-delay:.14s}
+.screen:not([hidden])>:nth-child(5){animation-delay:.18s}
+.screen:not([hidden])>:nth-child(6){animation-delay:.22s}
+.screen:not([hidden])>:nth-child(n+7){animation-delay:.26s}
+@keyframes rise-in{from{opacity:0;transform:translateY(14px)}}
+
+/* Полосы дел вырастают сверху вниз, одна за другой */
+.day .block{animation:grow .7s var(--spring) both;animation-delay:calc(var(--from)*14ms + .12s);transform-origin:50% 0}
+@keyframes grow{from{opacity:0;transform:scaleY(.4)}}
+
+/* Текст в карточке сменяется мягко */
+#card>*{animation:rise-in .6s var(--spring) both}
+#card>:nth-child(2){animation-delay:.04s}#card>:nth-child(3){animation-delay:.08s}#card>:nth-child(4){animation-delay:.12s}
+
+/* Подписи цветов загораются по очереди */
+.legend li{animation:fade-in .6s var(--spring) both}
+.legend li:nth-child(2){animation-delay:.03s}.legend li:nth-child(3){animation-delay:.06s}.legend li:nth-child(4){animation-delay:.09s}
+.legend li:nth-child(5){animation-delay:.12s}.legend li:nth-child(6){animation-delay:.15s}.legend li:nth-child(7){animation-delay:.18s}.legend li:nth-child(8){animation-delay:.21s}
+@keyframes fade-in{from{opacity:0}}
+
+/* Самолёт в полосе цели чуть покачивается, как в полёте */
+.track svg,.track .plane{animation:hover-plane 3.2s ease-in-out infinite}
+@keyframes hover-plane{50%{transform:translateY(-2px)}}
+
+/* ---------- Меню и окна: шторки на пружине ---------- */
+.menu[open]{animation:slidein .55s var(--spring)}
+.menu.closing{animation:slideout .3s var(--spring) forwards}
+.menu::backdrop{background:rgba(21,22,47,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:fade .4s var(--spring)}
+.menu[open] nav li{animation:slide-item .55s var(--spring) both}
+.menu[open] nav li:nth-child(2){animation-delay:.04s}.menu[open] nav li:nth-child(3){animation-delay:.08s}
+.menu[open] nav li:nth-child(4){animation-delay:.12s}.menu[open] nav li:nth-child(5){animation-delay:.16s}
+@keyframes slide-item{from{opacity:0;transform:translateX(24px)}}
+.sheet[open]{animation:rise .55s var(--spring)}
+.sheet::backdrop{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:fade .4s var(--spring)}
+.toast{transition:transform .55s var(--spring),opacity .35s}
+
+/* Переходы между экранами — та же пружина */
+::view-transition-group(enter),::view-transition-group(grid168){animation-timing-function:var(--spring)!important;animation-duration:.6s!important}
+html.vt-open::view-transition-old(root),html.vt-open::view-transition-new(root){animation-duration:.7s;animation-timing-function:var(--spring)}
+html.vt-close::view-transition-old(root),html.vt-close::view-transition-new(root){animation-duration:.55s;animation-timing-function:var(--spring)}
+
+/* ---------- Компьютер: две колонки, всё на своих местах ---------- */
+@media (min-width:900px){
+  body{font-size:16px}
+  .screen{max-width:760px;padding:40px 40px 32px}
+  #home.screen{max-width:1180px;display:grid;column-gap:64px;row-gap:0;
+    grid-template-columns:minmax(0,1.3fr) minmax(340px,1fr);
+    grid-template-rows:auto minmax(0,1fr) auto auto auto;
+    grid-template-areas:"top top" "week card" "week ghost" "caps ghost" "legend track";
+    height:100vh;height:100dvh;min-height:640px;padding:36px 56px 32px}
+  #home .top{grid-area:top;margin-bottom:22px}
+  #home h1{font-size:34px;letter-spacing:-.02em}
+  #home .top .soft{font-size:16px}
+  #home .weekwrap{grid-area:week;height:auto;min-height:0;margin:0;gap:10px}
+  #home .week{gap:10px}
+  #home .col{font-size:14px;gap:10px}
+  #home .block svg{width:18px;height:18px}
+  #home .caps{grid-area:caps;margin-top:10px;gap:20px}
+  #home .cap{font-size:13px}
+  #home .legend{grid-area:legend;margin-top:14px;font-size:14px;gap:6px 16px}
+  #home #card{grid-area:card;align-self:end;justify-content:flex-end;padding:30px 32px 32px;border-radius:30px;
+    background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);
+    box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 30px 60px -30px rgba(80,50,110,.35)}
+  #home #card .mid{font-size:38px;letter-spacing:-.02em;line-height:1.1;margin:6px 0 8px}
+  #home #card .big{font-size:64px}
+  #home #card .btn{margin-top:22px;min-height:56px}
+  #home .ghost{grid-area:ghost;margin:22px 0 0;align-self:start;padding:18px 12px}
+  #home .ghost .dots{gap:8px 5px;opacity:.42}
+  #home .track{grid-area:track;margin-top:14px;padding:0 6px}
+  /* Неделя на весь экран */
+  #home.full{grid-template-areas:"top top" "week week" "legend legend";grid-template-rows:auto minmax(0,1fr) auto}
+  /* Остальные экраны: шире и с воздухом */
+  .night.screen{max-width:none;padding-left:max(48px,calc((100vw - 1080px)/2));padding-right:max(48px,calc((100vw - 1080px)/2))}
+  #home .icon svg{width:24px;height:24px}
+  #home .icon{width:48px;height:48px}
+  .vessels{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:220px;gap:16px}
+  .menu{width:340px;padding:32px 24px}
+  .sheet{margin:auto;border-radius:28px;max-width:460px}
+  .sheet[open]{animation:pop-in .5s var(--spring)}
+}
+@media (min-width:1300px){.vessels{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@keyframes pop-in{from{opacity:0;transform:scale(.94) translateY(10px)}}
+
+@media (prefers-reduced-motion:reduce){
+  .screen>*,#card>*,.legend li,.day .block,.track svg,.track .plane,.menu[open] nav li{animation:none!important}
+  .btn,.icon,.track,.col,.ghost{transition:none!important}
+}
