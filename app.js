@@ -34,7 +34,7 @@ function icon(name) {
   return svg;
 }
 
-// Пустая неделя человека. Пока профиль не заполнен, цель по умолчанию — ЕНТ.
+// Пустая неделя человека. Пока профиль не заполнен, цель по умолчанию — «Экзамен».
 function baseState() {
   const s = L.emptyState();
   s.goal = { name: t('default_goal'), totalHours: 100, weekHours: 15, doneBefore: 0 };
