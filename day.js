@@ -186,12 +186,32 @@ let draft = null;
 
 function showDraft() {
   $('s-hours').textContent = `${num(draft.hours)} ${tr('h')}`;
-  $('s-less').disabled = draft.hours <= T.STEP;
-  $('s-more').disabled = draft.hours >= T.DAY_HOURS;
+  const sl = $('s-slider');
+  for (const c of [...sl.classList]) if (c.startsWith('k-')) sl.classList.remove(c);
+  sl.classList.add(`k-${draft.kind}`);
+  sl.style.setProperty('--v', draft.hours / T.DAY_HOURS);
+  sl.style.setProperty('--max', maxHours() / T.DAY_HOURS);
+  sl.setAttribute('aria-valuenow', draft.hours);
+  sl.setAttribute('aria-valuetext', $('s-hours').textContent);
   $('s-end').textContent = draft.from === null ? '' : draft.from + draft.hours > 24 ? tr('s_end_over') : tr('s_until', { t: T.clock(draft.from + draft.hours) });
   const free = T.DAY_HOURS - T.listTasks(state, day).filter((t) => t.id !== draft.id).reduce((n, t) => n + t.hours, 0) - draft.hours;
   $('s-left').textContent = free >= 0 ? tr('s_left', { n: num(free) }) : tr('s_none');
   $('s-error').textContent = '';
+}
+
+// Сколько часов ещё можно отдать этому делу: сутки минус остальные дела дня.
+function maxHours() {
+  const others = T.listTasks(state, day).filter((t) => t.id !== draft.id).reduce((n, t) => n + t.hours, 0);
+  return Math.max(T.STEP, T.DAY_HOURS - others);
+}
+
+function setHours(h, { bump = true } = {}) {
+  const max = maxHours();
+  const next = Math.min(max, Math.max(T.STEP, Math.round(h / T.STEP) * T.STEP));
+  const hitWall = h > max + T.STEP / 2;
+  if (next !== draft.hours) { draft.hours = next; navigator.vibrate?.(4); }
+  showDraft();
+  if (bump && hitWall && !$('s-slider').classList.contains('wall')) $('s-slider').classList.add('wall');
 }
 
 function openSheet(task) {
@@ -205,7 +225,11 @@ function openSheet(task) {
   $('s-more-actions').hidden = isNew;
   $('s-full').textContent = T.isFull(draft) ? tr('s_undone') : tr('s_full');
   showDraft();
+  // Линия «выезжает» слева до нужного значения
+  const sl = $('s-slider');
+  sl.classList.add('intro');
   $('sheet').showModal();
+  requestAnimationFrame(() => requestAnimationFrame(() => sl.classList.remove('intro')));
 }
 
 function commit(next) {
@@ -219,7 +243,7 @@ function commit(next) {
 }
 
 $('s-kinds').append(...Object.entries(T.TASK_KINDS).map(([kind, name]) => el('label', { className: `kind k-${kind}` },
-  el('input', { type: 'radio', name: 'kind', value: kind, onchange: () => { draft.kind = kind; $('s-error').textContent = ''; } }), el('span', {}, icon(kind), name))));
+  el('input', { type: 'radio', name: 'kind', value: kind, onchange: () => { draft.kind = kind; showDraft(); } }), el('span', {}, icon(kind), name))));
 $('s-from').append(el('option', { value: '', textContent: tr('s_no_time') }), ...Array.from({ length: 48 }, (_, i) => el('option', { value: String(i / 2), textContent: T.clock(i / 2) })));
 $('d-add').addEventListener('click', () => {
   if (T.freeHours(state, day) < T.STEP) toast(tr('all_busy'));
@@ -227,8 +251,26 @@ $('d-add').addEventListener('click', () => {
 });
 $('s-name').addEventListener('input', (e) => { draft.name = e.target.value; $('s-error').textContent = ''; });
 $('s-from').addEventListener('change', (e) => { draft.from = e.target.value === '' ? null : Number(e.target.value); showDraft(); });
-$('s-less').addEventListener('click', () => { draft.hours -= T.STEP; showDraft(); });
-$('s-more').addEventListener('click', () => { draft.hours += T.STEP; showDraft(); });
+// Ползунок «Сколько»: тянешь пальцем слева направо, шаг полчаса, до 24 ч.
+{
+  const sl = $('s-slider');
+  const at = (e) => { const r = sl.getBoundingClientRect(); return ((e.clientX - r.left) / r.width) * T.DAY_HOURS; };
+  sl.addEventListener('pointerdown', (e) => {
+    sl.setPointerCapture(e.pointerId);
+    sl.classList.add('drag');
+    setHours(at(e));
+  });
+  sl.addEventListener('pointermove', (e) => { if (sl.hasPointerCapture(e.pointerId)) setHours(at(e)); });
+  const up = () => { sl.classList.remove('drag', 'wall'); };
+  sl.addEventListener('pointerup', up);
+  sl.addEventListener('pointercancel', up);
+  sl.addEventListener('keydown', (e) => {
+    const d = { ArrowRight: T.STEP, ArrowUp: T.STEP, ArrowLeft: -T.STEP, ArrowDown: -T.STEP, PageUp: 1, PageDown: -1 }[e.key];
+    if (d === undefined) return;
+    e.preventDefault();
+    setHours(draft.hours + d, { bump: false });
+  });
+}
 $('s-close').addEventListener('click', () => $('sheet').close());
 $('sheet').addEventListener('click', (e) => { if (e.target === $('sheet')) $('sheet').close(); });
 $('s-form').addEventListener('submit', (e) => { e.preventDefault(); commit(draft); });

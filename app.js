@@ -1,6 +1,6 @@
 import { t, t as tr, locale, applyStatic, dateFmt } from './i18n.js?v=8';
 import * as L from './logic.js?v=8';
-import { drawDay, currentTasks, addTask, toast } from './day.js?v=8';
+import { drawDay, currentTasks, addTask, toast } from './day.js?v=9';
 import * as K from './link.js?v=8';
 import { clock, listTasks } from './tasks.js?v=8';
 import { applyProfile } from './profile.js?v=8';

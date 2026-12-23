@@ -15,7 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500&display=swap" rel="stylesheet">
 <script>try{var m=localStorage.getItem('howr.theme');document.documentElement.dataset.theme=m||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');var l=localStorage.getItem('howr.lang');if(l)document.documentElement.lang=l}catch(e){}</script>
 <link rel="stylesheet" href="style.css?v=9">
-<link rel="stylesheet" href="day.css?v=8">
+<link rel="stylesheet" href="day.css?v=9">
 <link rel="stylesheet" href="motion.css?v=8">
 <script>
 // Страховка: если код не загрузился (старые файлы в памяти телефона, нет сети), не оставляем пустой экран.
@@ -224,10 +224,11 @@
   <div class="top"><h2 id="s-title"></h2><button class="icon" id="s-close" type="button" data-i18n-aria="close" aria-label="Закрыть"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
   <label class="field"><span data-i18n="s_what">Что делаем</span><input id="s-name" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" data-i18n-ph="default_goal" placeholder="Экзамен"></label>
   <fieldset class="kinds" id="s-kinds" data-i18n-aria="s_kind" aria-label="Вид дела"></fieldset>
-  <div class="row">
-    <div class="field"><span data-i18n="s_how">Сколько</span><div class="stepper"><button id="s-less" type="button" data-i18n-aria="s_less" aria-label="Меньше на полчаса">−</button><output id="s-hours"></output><button id="s-more" type="button" data-i18n-aria="s_more" aria-label="Больше на полчаса">+</button></div></div>
-    <label class="field"><span data-i18n="s_start">Начало</span><select id="s-from"></select></label>
+  <div class="field"><span class="hs-head"><span data-i18n="s_how">Сколько</span><output id="s-hours"></output></span>
+    <div class="hslider" id="s-slider" role="slider" tabindex="0" data-i18n-aria="s_how" aria-label="Сколько" aria-valuemin="0.5" aria-valuemax="24"><i class="hs-busy"></i><i class="hs-fill"></i><i class="hs-knob"></i></div>
+    <div class="hs-scale" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
   </div>
+  <label class="field"><span data-i18n="s_start">Начало</span><select id="s-from"></select></label>
   <div class="under soft"><span id="s-left"></span><span id="s-end"></span></div>
   <p class="error" id="s-error" role="alert"></p>
   <button class="btn" id="s-save" type="submit"></button>
@@ -235,6 +236,6 @@
 </form></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <noscript>Чтобы Howr заработал, включи JavaScript в браузере.</noscript>
-<script type="module" src="app.js?v=8"></script>
+<script type="module" src="app.js?v=9"></script>
 </body>
 </html>
