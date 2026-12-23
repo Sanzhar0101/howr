@@ -198,3 +198,6 @@ html.vt-theme::view-transition-old(root),html.vt-theme::view-transition-new(root
 .col.ideal .day{background:transparent;box-shadow:none}
 .block.soft-b{opacity:.82;border-radius:6px;top:calc(var(--from)/24*100% + 1.5px);height:calc((var(--to) - var(--from))/24*100% - 3px)}
 html[data-theme=dark] .block.soft-b{opacity:.9}
+
+/* Двойное касание не приближает страницу (щипок двумя пальцами работает) */
+html,body,button,a,input,select,label,.task,.col{touch-action:manipulation}
