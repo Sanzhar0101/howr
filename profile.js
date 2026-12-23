@@ -1,4 +1,4 @@
-import { t } from './i18n.js?v=8';
+import { t } from './i18n.js?v=10';
 // Профиль: имя и цель человека. Только расчёты и проверки, без экрана.
 import { weekTotals, KINDS } from './logic.js?v=8';
 

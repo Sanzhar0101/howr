@@ -40,7 +40,7 @@ const D = {
     // полёт
     f_goal: 'Цель: {n} {word}', f_target: 'Цель', f_landing: 'Посадка', f_arrived: 'Долетел!', f_unknown: 'Пока неизвестно',
     f_all: 'Все часы сделаны.', f_first: 'Отдай цели первый час, и появится дата. По часу в день сядешь {date}.',
-    f_pace: 'Сейчас темп {n} {word} в неделю. Добавишь час в день и сядешь {date}.', route_aria: 'Пройдено {n} процентов пути',
+    f_pace: 'Сейчас темп {n} {word} в неделю. Добавишь час в день и сядешь {date}.', route_aria: 'Пройдено {n} процентов пути', f_create: 'Создать цель', f_change: 'Изменить цель',
     f_done: 'сделано', f_left: 'осталось',
     // день
     no_time: 'без времени', read_fail: 'Не удалось прочитать дела. Копия сохранена, начинаем с чистого дня.',
@@ -92,7 +92,7 @@ const D = {
     track_text: '{week} сағ ішінен {done}{plan}', track_aria: '{goal}: аптада {text}. Мақсатқа ұшуды ашу',
     f_goal: 'Мақсат: {n} {word}', f_target: 'Мақсат', f_landing: 'Қону', f_arrived: 'Жеттің!', f_unknown: 'Әзірге белгісіз',
     f_all: 'Барлық сағат орындалды.', f_first: 'Мақсатқа алғашқы сағатты бер — күні пайда болады. Күніне бір сағаттан {date} қонасың.',
-    f_pace: 'Қазір аптасына {n} {word}. Күніне бір сағат қоссаң, {date} қонасың.', route_aria: 'Жолдың {n} пайызы өтілді',
+    f_pace: 'Қазір аптасына {n} {word}. Күніне бір сағат қоссаң, {date} қонасың.', route_aria: 'Жолдың {n} пайызы өтілді', f_create: 'Мақсат құру', f_change: 'Мақсатты өзгерту',
     f_done: 'орындалды', f_left: 'қалды',
     no_time: 'уақытсыз', read_fail: 'Істерді оқу мүмкін болмады. Көшірмесі сақталды, күнді таза бастаймыз.',
     save_fail: 'Сақтау мүмкін болмады. Жасырын режим қосулы емес пе, тексер.',
@@ -139,7 +139,7 @@ const D = {
     track_text: '{done}{plan} of {week} h', track_aria: '{goal}: {text} this week. Open the flight to your goal',
     f_goal: 'Goal: {n} {word}', f_target: 'Goal', f_landing: 'Landing', f_arrived: 'You made it!', f_unknown: 'Not known yet',
     f_all: 'All hours done.', f_first: 'Give your goal its first hour and a date appears. An hour a day lands you on {date}.',
-    f_pace: 'Your pace is {n} {word} a week. Add an hour a day and land on {date}.', route_aria: '{n} percent of the way done',
+    f_pace: 'Your pace is {n} {word} a week. Add an hour a day and land on {date}.', route_aria: '{n} percent of the way done', f_create: 'Create a goal', f_change: 'Change goal',
     f_done: 'done', f_left: 'left',
     no_time: 'no time set', read_fail: 'Couldn’t read your tasks. A copy is saved, starting with a clean day.',
     save_fail: 'Couldn’t save. Check that private mode is off.',

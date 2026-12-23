@@ -1,4 +1,4 @@
-import { t, t as tr, locale, applyStatic, dateFmt } from './i18n.js?v=8';
+import { t, t as tr, locale, applyStatic, dateFmt } from './i18n.js?v=10';
 import * as L from './logic.js?v=8';
 import { drawDay, currentTasks, addTask, toast } from './day.js?v=9';
 import * as K from './link.js?v=8';
@@ -187,16 +187,64 @@ function drawFlight(now, s) {
   else if (!f.date) $('f-tip').textContent = t('f_first', { date: show(faster.date) });
   else $('f-tip').textContent = t('f_pace', { n: number.format(pace), word: L.hoursWord(pace), date: show(faster.date) });
 
+  $('f-goal').textContent = loadProfile() ? t('f_change') : t('f_create');
+
+  const share = state.goal.totalHours ? Math.min(1, f.done / state.goal.totalHours) : 1;
+  $('route').setAttribute('aria-label', t('route_aria', { n: Math.round(share * 100) }));
+  flyIntro(share);
+}
+
+$('f-goal').addEventListener('click', () => setTimeout(() => $('p-goal').focus(), 400));
+
+// Самолёт на пути к цели. Положение — доля пути (0…1), после 1 — улетает за экран по касательной.
+function placePlane(u, { trail = u, alpha = 1 } = {}) {
   const path = $('r-all');
   const length = path.getTotalLength();
-  const share = state.goal.totalHours ? Math.min(1, f.done / state.goal.totalHours) : 1;
-  const at = Math.min(length - 1, length * share);
-  const a = path.getPointAtLength(at);
-  const b = path.getPointAtLength(at + 1);
-  $('r-done').setAttribute('stroke-dasharray', `${at} ${length}`);
-  $('r-done').style.visibility = at > 0 ? 'visible' : 'hidden';
+  let a; let b;
+  if (u <= 1) {
+    const at = Math.min(length - 1, Math.max(0, length * u));
+    a = path.getPointAtLength(at);
+    b = path.getPointAtLength(at + 1);
+  } else {
+    const end = path.getPointAtLength(length);
+    const pre = path.getPointAtLength(length - 1);
+    const dx = end.x - pre.x; const dy = end.y - pre.y;
+    const extra = (u - 1) * length;
+    a = { x: end.x + dx * extra, y: end.y + dy * extra };
+    b = { x: a.x + dx, y: a.y + dy };
+  }
+  const done = Math.min(length, Math.max(0, length * Math.min(1, trail)));
+  $('r-done').setAttribute('stroke-dasharray', `${done} ${length}`);
+  $('r-done').style.visibility = done > 0 ? 'visible' : 'hidden';
   $('r-plane').setAttribute('transform', `translate(${a.x} ${a.y}) rotate(${(Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI})`);
-  $('route').setAttribute('aria-label', t('route_aria', { n: Math.round(share * 100) }));
+  $('r-plane').style.opacity = alpha;
+}
+
+// При входе: самолёт долетает до цели, уходит за экран, появляется в начале и плавно встаёт на своё место.
+let flyRun = 0;
+function flyIntro(share) {
+  const run = ++flyRun;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { placePlane(share); return; }
+  const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+  const easeOut = (x) => 1 - (1 - x) ** 3;
+  const easeIn = (x) => x * x;
+  const A = 1500; const B = 450; const C = 250; const D = 1100;
+  let start = null;
+  const frame = (now) => {
+    if (run !== flyRun || $('flight').hidden) return;
+    start ??= now;
+    const ms = now - start;
+    if (ms < A) placePlane(ease(ms / A), { trail: 0 });
+    else if (ms < A + B) placePlane(1 + easeIn((ms - A) / B) * 0.6, { trail: 0 });
+    else if (ms < A + B + C) placePlane(0, { trail: 0, alpha: 0 });
+    else if (ms < A + B + C + D) {
+      const k = easeOut((ms - A - B - C) / D);
+      placePlane(share * k, { trail: share * k, alpha: Math.min(1, k * 3) });
+    } else { placePlane(share); return; }
+    requestAnimationFrame(frame);
+  };
+  placePlane(0, { trail: 0 });
+  requestAnimationFrame(frame);
 }
 
 function draw() {

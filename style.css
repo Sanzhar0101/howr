@@ -201,3 +201,7 @@ html[data-theme=dark] .block.soft-b{opacity:.9}
 
 /* Двойное касание не приближает страницу (щипок двумя пальцами работает) */
 html,body,button,a,input,select,label,.task,.col{touch-action:manipulation}
+
+/* Полёт: самолёт может улететь за край картинки; кнопка цели */
+.route{overflow:visible}
+.goal-btn{display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:18px}
