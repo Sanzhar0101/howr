@@ -1,8 +1,8 @@
-import { t as tr, locale, dateFmt, lang, theme, setTheme, setLang } from './i18n.js?v=5';
+import { t as tr, locale, dateFmt, lang, theme, setTheme, setLang } from './i18n.js?v=8';
 // Меню ☰, окно «168 часов» и профиль.
-import * as L from './logic.js?v=5';
-import * as P from './profile.js?v=5';
-import { toast } from './day.js?v=5';
+import * as L from './logic.js?v=8';
+import * as P from './profile.js?v=8';
+import { toast } from './day.js?v=8';
 
 const $ = (id) => document.getElementById(id);
 const SVG = 'http://www.w3.org/2000/svg';

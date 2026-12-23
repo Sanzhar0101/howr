@@ -1,7 +1,7 @@
-import { t as tr, locale, dateFmt } from './i18n.js?v=5';
+import { t as tr, locale, dateFmt } from './i18n.js?v=8';
 // Окно «День»: общий сосуд на 24 часа и сосуды дел, которые заполняются пальцем.
-import * as T from './tasks.js?v=5';
-import { dateKey } from './logic.js?v=5';
+import * as T from './tasks.js?v=8';
+import { dateKey } from './logic.js?v=8';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'howr.tasks';

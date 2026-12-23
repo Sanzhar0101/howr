@@ -1,6 +1,6 @@
-import { t } from './i18n.js?v=5';
+import { t } from './i18n.js?v=8';
 // Профиль: имя и цель человека. Только расчёты и проверки, без экрана.
-import { weekTotals, KINDS } from './logic.js?v=5';
+import { weekTotals, KINDS } from './logic.js?v=8';
 
 export const PROFILE_KEY = 'howr.profile';
 const VERSION = 1;

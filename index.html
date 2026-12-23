@@ -14,9 +14,37 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500&display=swap" rel="stylesheet">
 <script>try{var m=localStorage.getItem('howr.theme');document.documentElement.dataset.theme=m||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');var l=localStorage.getItem('howr.lang');if(l)document.documentElement.lang=l}catch(e){}</script>
-<link rel="stylesheet" href="style.css?v=7">
-<link rel="stylesheet" href="day.css?v=6">
-<link rel="stylesheet" href="motion.css?v=3">
+<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="day.css?v=8">
+<link rel="stylesheet" href="motion.css?v=8">
+<script>
+// Страховка: если код не загрузился (старые файлы в памяти телефона, нет сети), не оставляем пустой экран.
+(() => {
+  const words = {
+    ru: ['Howr не загрузился', 'Обновить'],
+    kk: ['Howr жүктелмеді', 'Жаңарту'],
+    en: ['Howr didn’t load', 'Reload'],
+  };
+  const show = (why) => {
+    if (window.__howrReady || document.getElementById('boot-fail')) return;
+    const [title, btn] = words[document.documentElement.lang] || words.ru;
+    const box = document.createElement('div');
+    box.id = 'boot-fail';
+    box.setAttribute('style', 'position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font:16px Onest,system-ui,sans-serif;color:#fff;background:linear-gradient(180deg,#2F3270,#8A5FBB 58%,#E57A93)');
+    box.innerHTML = '<b style="font-size:22px;font-weight:500"></b><button style="min-height:50px;padding:0 28px;border:0;border-radius:16px;font:inherit;font-weight:500;background:linear-gradient(90deg,#FFA04D,#F2551F);color:#1F0A03"></button><small style="opacity:.6;max-width:320px"></small>';
+    box.querySelector('b').textContent = title;
+    box.querySelector('button').textContent = btn;
+    box.querySelector('small').textContent = why || '';
+    box.querySelector('button').onclick = () => { location.replace(location.pathname + '?r=' + Date.now()); };
+    document.body.appendChild(box);
+  };
+  addEventListener('error', (e) => {
+    if (window.__howrReady || !(e instanceof ErrorEvent || e.target?.tagName === 'SCRIPT')) return;
+    setTimeout(() => show(e.message || 'script'), 300);
+  }, true);
+  addEventListener('load', () => setTimeout(() => show('timeout'), 2500));
+})();
+</script>
 </head>
 <body>
 <svg width="0" height="0" class="defs" aria-hidden="true"><defs>
@@ -207,6 +235,6 @@
 </form></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <noscript>Чтобы Howr заработал, включи JavaScript в браузере.</noscript>
-<script type="module" src="app.js?v=6"></script>
+<script type="module" src="app.js?v=8"></script>
 </body>
 </html>

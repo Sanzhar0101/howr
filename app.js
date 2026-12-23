@@ -1,10 +1,10 @@
-import { t, t as tr, locale, applyStatic, dateFmt } from './i18n.js?v=5';
-import * as L from './logic.js?v=5';
-import { drawDay, currentTasks, addTask, toast } from './day.js?v=5';
-import * as K from './link.js?v=5';
-import { clock, listTasks } from './tasks.js?v=5';
-import { applyProfile } from './profile.js?v=5';
-import { loadProfile, drawProfile, initProfile, drawDots, drawGrid, initMenu } from './more.js?v=5';
+import { t, t as tr, locale, applyStatic, dateFmt } from './i18n.js?v=8';
+import * as L from './logic.js?v=8';
+import { drawDay, currentTasks, addTask, toast } from './day.js?v=8';
+import * as K from './link.js?v=8';
+import { clock, listTasks } from './tasks.js?v=8';
+import { applyProfile } from './profile.js?v=8';
+import { loadProfile, drawProfile, initProfile, drawDots, drawGrid, initMenu } from './more.js?v=8';
 
 const $ = (id) => document.getElementById(id);
 applyStatic();
@@ -340,3 +340,4 @@ document.addEventListener('visibilitychange', () => {
 });
 
 draw();
+window.__howrReady = true;
